@@ -1,0 +1,126 @@
+﻿using MySql.Data.MySqlClient;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Configuration;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+
+namespace WindowsFormsApp1
+{
+    public partial class Product_view_commodity_specialist : Form
+    {
+        int Id = 0;
+        public Product_view_commodity_specialist(int ID)
+        {
+            InitializeComponent();
+            label2.Text = Data.UserFIO;
+            label10.Text += ID;
+            Id = ID;
+            Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        }
+        string connect = Data.connect;
+        string command = $@"SELECT CompositionOrderId,
+                        ProductName AS Продукты,
+                        CompositionOrder.ProductCount AS Количество,
+                        ProductCost AS Цена
+                        FROM Compositionorder
+                        INNER JOIN Product
+                        ON CompositionOrder.Product = Product.ArticleProduct
+                        WHERE `Order` = ";
+
+        public void Fill_DataGridView()
+        {
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(connect))
+                {
+                    con.Open();
+                    MySqlCommand cmd = new MySqlCommand(command + Id + ";", con);
+                    MySqlDataAdapter da = new MySqlDataAdapter(cmd);
+                    DataTable table = new DataTable();
+                    da.Fill(table);
+                    dataGridView1.DataSource = table;
+                    dataGridView1.Columns["CompositionOrderId"].Visible = false;
+                    dataGridView1.ClearSelection();
+                    dataGridView1.CurrentCell = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка! " + ex.Message.ToString());
+            }
+        }
+        private void LoadStatus(){
+            using (MySqlConnection con = new MySqlConnection(connect))
+            {
+                con.Open();
+                MySqlDataAdapter da = new MySqlDataAdapter("SELECT StatusOrderId, StatusOrderName FROM StatusOrder", con);
+                DataTable table = new DataTable();
+                da.Fill(table);
+                comboBox1.DataSource = table;
+                comboBox1.DisplayMember = "StatusOrderName";
+                comboBox1.ValueMember = "StatusOrderId";
+                MySqlCommand cmd = new MySqlCommand("SELECT StatusOrder FROM `Order` WHERE `OrderId` = " + Id + ";", con);
+                comboBox1.SelectedIndex = Convert.ToInt32(cmd.ExecuteScalar()) - 1;
+                if (comboBox1.SelectedIndex != 1){
+                    comboBox1.Enabled = true;
+                }
+            }
+        }
+        private void LoadDate(){
+            using (MySqlConnection con = new MySqlConnection(connect)){
+                con.Open();
+                MySqlCommand cmd1 = new MySqlCommand("SELECT DateOfRegistration FROM `Order` WHERE `OrderId` = " + Id + ";", con);
+                label5.Text = cmd1.ExecuteScalar().ToString();
+
+                MySqlCommand cmd2 = new MySqlCommand("SELECT OrderCost FROM `Order` WHERE `OrderId` = " + Id + ";", con);
+                label7.Text += cmd2.ExecuteScalar().ToString();
+            }
+        }
+        private void Product_view_commodity_specialist_Load(object sender, EventArgs e)
+        {
+            Fill_DataGridView();
+            LoadStatus();
+            LoadDate();
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(connect))
+                {
+                    con.Open();
+                    string query = @"UPDATE `Order` 
+                                   SET StatusOrder = @StatusOrder
+                                   WHERE OrderId = @OrderId;";
+
+                    MySqlCommand cmd = new MySqlCommand(query, con);
+                    cmd.Parameters.AddWithValue("@StatusOrder", comboBox1.SelectedValue);
+                    cmd.Parameters.AddWithValue("@OrderId", Id);
+                    cmd.ExecuteNonQuery();
+
+                    MessageBox.Show("Данные обновлены!");
+
+                    Fill_DataGridView();
+                    dataGridView1.ClearSelection();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка обновления: " + ex.Message);
+            }
+        }
+    }
+}
