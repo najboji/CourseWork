@@ -213,11 +213,6 @@ namespace WindowsFormsApp1
             Thread.Sleep(10000);
         }
 
-        private void button4_Click(object sender, EventArgs e)
-        {
-            textBox3.Clear();
-            pictureBox1.Image = ArrayOfImages[rnd.Next(0, ArrayOfImages.Length)];
-        }
 
         private void button1_MouseClick(object sender, MouseEventArgs e)
         {
@@ -293,6 +288,12 @@ namespace WindowsFormsApp1
             {
                 e.Handled = true;
             }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            textBox3.Clear();
+            pictureBox1.Image = ArrayOfImages[rnd.Next(0, ArrayOfImages.Length)];
         }
     }
 }
