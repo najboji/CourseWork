@@ -1,12 +1,8 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
-using System.Linq;
-using System.Runtime.Remoting.Contexts;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace WindowsFormsApp1
@@ -66,10 +62,7 @@ namespace WindowsFormsApp1
                     if (cmd.ExecuteScalar() != null)
                         return;
                 }
-                DialogResult res1 = MessageBox.Show($"База данных не обнаружена.\nВосстановить ее?", "Ошибка БД", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
-
-                if (res1 == DialogResult.Yes)
-                {
+                
                     string dumpPath = Path.Combine(
                     AppDomain.CurrentDomain.BaseDirectory, "Resources", "dump", DumpFileName);
 
@@ -102,7 +95,6 @@ namespace WindowsFormsApp1
                     script.Delimiter = ";";
                     script.Execute();
                 }
-            }
         }
     }
 }
