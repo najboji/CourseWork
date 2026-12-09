@@ -20,7 +20,8 @@ namespace WindowsFormsApp1
     Properties.Resources._1,
     Properties.Resources._2,
     Properties.Resources._3,
-    Properties.Resources._4 };
+    Properties.Resources._4,
+    Properties.Resources._5,};
 
 
         public Authorization()
@@ -74,6 +75,13 @@ namespace WindowsFormsApp1
                                     else if (pictureBox1.Image == ArrayOfImages[2])
                                     {
                                         if (textBox3.Text == "qp5vl")
+                                        {
+                                            TrueCaptha = true;
+                                        }
+                                    }
+                                    else if (pictureBox1.Image == ArrayOfImages[4])
+                                    {
+                                        if (textBox3.Text == "c67fh")
                                         {
                                             TrueCaptha = true;
                                         }
