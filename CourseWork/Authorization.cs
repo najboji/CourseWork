@@ -36,14 +36,38 @@ namespace WindowsFormsApp1
         {
 
         }
+        private void Load_comboBox1()
+        {
+            try
+            {
+                using (MySqlConnection con = new MySqlConnection(connect))
+                {
+                    con.Open();
+                    MySqlCommand cmd = new MySqlCommand("SELECT UserLogin, UserFIO FROM User", con);
+                    MySqlDataAdapter da = new MySqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    comboBox1.DataSource = dt;
+                    comboBox1.DisplayMember = "UserFIO";
+                    comboBox1.ValueMember = "UserLogin";
+                    comboBox1.SelectedIndex = -1;
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка загрузки", "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
 
         private void button1_Click(object sender, EventArgs e)
         {
             try
             {
-                if (textBox1.Text == "")
+                if (comboBox1.SelectedIndex == -1)
                 {
-                    MessageBox.Show("Логин является обязательным для заполнения", "Ошибка",
+                    MessageBox.Show("ФИО является обязательным", "Ошибка",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else if (textBox2.Text == "")
@@ -53,7 +77,8 @@ namespace WindowsFormsApp1
                 }
                 else
                 {
-                    string login = textBox1.Text;
+                    string name = "";
+                    string login = comboBox1.SelectedValue.ToString();
                     string hashPassword = "";
                     string hashPasswordInDB = "";
                     using (MySqlConnection con = new MySqlConnection(connect))
@@ -102,6 +127,7 @@ namespace WindowsFormsApp1
                                     hashPassword = GetHashPass(textBox2.Text.ToString());
                                     hashPasswordInDB = reader["UserPassword"].ToString();
                                     FIO = reader["UserFio"].ToString();
+                                    name = FIO;
                                     Role = reader["Role"].ToString();
                                     Data.UserFIO = FIO;
                                     Data.UserRole = Role;
@@ -109,7 +135,7 @@ namespace WindowsFormsApp1
                                     if (hashPassword == hashPasswordInDB && TrueCaptha)
                                     {
                                         count = 2;
-                                        textBox1.Clear();
+                                        comboBox1.SelectedIndex = -1;
                                         textBox2.Clear();
                                         pictureBox1.Visible = false;
                                         textBox3.Visible = false;
@@ -216,6 +242,7 @@ namespace WindowsFormsApp1
         {
             Data.connect += "database=smirnov;";
             connect = Data.connect;
+            Load_comboBox1();
         }
         public void CreateImage(){
             button4.Visible = true;
@@ -256,21 +283,6 @@ namespace WindowsFormsApp1
                 textBox2.PasswordChar = '*';
                 button3.Image = Properties.Resources.eye;
                 button3.Tag = "closed";
-            }
-        }
-
-        private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (!char.IsDigit(e.KeyChar)
-            && !char.IsControl(e.KeyChar)
-            && !((e.KeyChar >= 'A' && e.KeyChar <= 'Z')
-            || (e.KeyChar >= 'a' && e.KeyChar <= 'z')
-            || (e.KeyChar == '.')
-            || (e.KeyChar == '-')
-            || (e.KeyChar == '_')
-            || (e.KeyChar == '@')))
-            {
-                e.Handled = true;
             }
         }
 
