@@ -117,9 +117,9 @@
             this.label1.Location = new System.Drawing.Point(8, 14);
             this.label1.Margin = new System.Windows.Forms.Padding(6, 0, 6, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(57, 20);
+            this.label1.Size = new System.Drawing.Size(46, 20);
             this.label1.TabIndex = 21;
-            this.label1.Text = "Адрес";
+            this.label1.Text = "Хост";
             // 
             // Settings
             // 
