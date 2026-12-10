@@ -22,7 +22,8 @@ namespace WindowsFormsApp1
     Properties.Resources._1,
     Properties.Resources._2,
     Properties.Resources._3,
-    Properties.Resources._4 };
+    Properties.Resources._4,
+    Properties.Resources._5,};
 
 
         public Authorization()
@@ -97,138 +98,127 @@ namespace WindowsFormsApp1
                     using (MySqlConnection con = new MySqlConnection(connect))
                     {
                         con.Open();
-                        using (MySqlCommand cmd1 = new MySqlCommand(
-                        "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA " +
-                        "WHERE SCHEMA_NAME = @db;", con))
+                        using (MySqlCommand cmd = new MySqlCommand($"SELECT * FROM User WHERE UserLogin = '{@login}';", con))
                         {
-                            cmd1.Parameters.AddWithValue("@db", "smirnov");
-                            if (cmd1.ExecuteScalar() == null)
+                            cmd.Parameters.AddWithValue("@login", login);
+                            cmd.CommandType = CommandType.Text;
+                            using (MySqlDataReader reader = cmd.ExecuteReader())
                             {
-                                if (comboBox1.Text == Data.DefaultName && textBox2.Text == Data.DefaultPassword)
+                                if (captcha)
                                 {
-                                    Administrator admin = new Administrator(false);
-                                    admin.ShowDialog();
-                                }
-                            }
-                            else
-                            {
-                                login = comboBox1.SelectedValue.ToString();
-                                using (MySqlCommand cmd = new MySqlCommand($"SELECT * FROM User WHERE UserLogin = '{@login}';", con))
-                                {
-                                    cmd.Parameters.AddWithValue("@login", login);
-                                    cmd.CommandType = CommandType.Text;
-                                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                                    if (pictureBox1.Image == ArrayOfImages[0])
                                     {
-                                        if (captcha)
+                                        if (textBox3.Text == "6xt83")
                                         {
-                                            if (pictureBox1.Image == ArrayOfImages[0])
-                                            {
-                                                if (textBox3.Text == "6xt83")
-                                                {
-                                                    TrueCaptha = true;
-                                                }
-                                            }
-                                            else if (pictureBox1.Image == ArrayOfImages[1])
-                                            {
-                                                if (textBox3.Text == "a0zk7")
-                                                {
-                                                    TrueCaptha = true;
-                                                }
-                                            }
-                                            else if (pictureBox1.Image == ArrayOfImages[2])
-                                            {
-                                                if (textBox3.Text == "qp5vl")
-                                                {
-                                                    TrueCaptha = true;
-                                                }
-                                            }
-                                            else
-                                            {
-                                                if (textBox3.Text == "usew2")
-                                                {
-                                                    TrueCaptha = true;
-                                                }
-                                            }
-                                            textBox3.Clear();
+                                            TrueCaptha = true;
                                         }
-                                        if (reader.Read())
+                                    }
+                                    else if (pictureBox1.Image == ArrayOfImages[1])
+                                    {
+                                        if (textBox3.Text == "a0zk7")
                                         {
-                                            hashPassword = GetHashPass(textBox2.Text.ToString());
-                                            hashPasswordInDB = reader["UserPassword"].ToString();
-                                            FIO = reader["UserFio"].ToString();
-                                            name = FIO;
-                                            Role = reader["Role"].ToString();
-                                            Data.UserFIO = FIO;
-                                            Data.UserRole = Role;
-                                            Data.UserID = Convert.ToInt32(reader["userId"]);
-                                            if (hashPassword == hashPasswordInDB && TrueCaptha)
-                                            {
-                                                count = 2;
-                                                comboBox1.SelectedIndex = -1;
-                                                textBox2.Clear();
-                                                pictureBox1.Visible = false;
-                                                textBox3.Visible = false;
-                                                button4.Visible = false;
-                                                if (Role == "1")
-                                                {
-                                                    Administrator admin = new Administrator(true);
-                                                    admin.ShowDialog();
-                                                }
-                                                else if (Role == "2")
-                                                {
-                                                    Commodity_specialist spec = new Commodity_specialist();
-                                                    spec.ShowDialog();
-                                                }
-                                                else
-                                                {
-                                                    Manager manager = new Manager();
-                                                    manager.ShowDialog();
-                                                }
-                                            }
-                                            else if (!TrueCaptha)
-                                            {
-                                                MessageBox.Show("Введена неверная каптча", "Ошибка входа", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                                int random = rnd.Next(0, ArrayOfImages.Length);
-                                                pictureBox1.Image = ArrayOfImages[random];
-                                                --count;
-                                                if (count == 1)
-                                                {
-                                                    CreateImage();
-                                                }
-                                                else
-                                                {
-                                                    MessageBox.Show("Система заблокирована на 10 секунд");
-                                                }
-                                            }
-                                            else
-                                            {
-                                                MessageBox.Show("Неверный пароль", "Ошибка входа",
-                                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                                --count;
-                                                if (count == 1)
-                                                {
-                                                    CreateImage();
-                                                }
-                                                else
-                                                {
-                                                    MessageBox.Show("Система заблокирована на 10 секунд");
-                                                }
-                                            }
+                                            TrueCaptha = true;
+                                        }
+                                    }
+                                    else if (pictureBox1.Image == ArrayOfImages[2])
+                                    {
+                                        if (textBox3.Text == "qp5vl")
+                                        {
+                                            TrueCaptha = true;
+                                        }
+                                    }
+                                    else if (pictureBox1.Image == ArrayOfImages[4])
+                                    {
+                                        if (textBox3.Text == "c67fh")
+                                        {
+                                            TrueCaptha = true;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (textBox3.Text == "usew2")
+                                        {
+                                            TrueCaptha = true;
+                                        }
+                                    }
+                                    textBox3.Clear();
+                                }
+                                if (reader.Read())
+                                {
+                                    string dbPassword = reader["UserPassword"].ToString();
+                                    FIO = reader["UserFio"].ToString();
+                                    Role = reader["Role"].ToString();
+                                    Data.UserFIO = FIO;
+                                    Data.UserRole = Role;
+                                    Data.UserID = Convert.ToInt32(reader["userId"]);
+                                    if (password == dbPassword && TrueCaptha)
+                                    {
+                                        count = 2;
+                                        textBox1.Clear();
+                                        textBox2.Clear();
+                                        pictureBox1.Visible = false;
+                                        textBox3.Visible = false;
+                                        button4.Visible = false;
+                                        if (Role == "1")
+                                        {
+                                            Administrator admin = new Administrator();
+                                            admin.ShowDialog();
+                                        }
+                                        else if (Role == "2")
+                                        {
+                                            Commodity_specialist spec = new Commodity_specialist();
+                                            spec.ShowDialog();
                                         }
                                         else
                                         {
-                                            MessageBox.Show("Неверный логин", "Ошибка входа",
-                                                MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                            --count;
-                                            if (count == 1)
-                                            {
-                                                CreateImage();
-                                            }
-                                            else
-                                            {
-                                                MessageBox.Show("Система заблокирована на 10 секунд");
-                                            }
+                                            Manager manager = new Manager();
+                                            manager.ShowDialog();
                                         }
+                                    }
+                                    else if (!TrueCaptha)
+                                    {
+                                        MessageBox.Show("Введена неверная каптча", "Ошибка входа", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        int random = rnd.Next(0, ArrayOfImages.Length);
+                                        pictureBox1.Image = ArrayOfImages[random];
+                                        --count;
+                                        if (count == 1)
+                                        {
+                                            CreateImage();
+                                        }
+                                        else
+                                        {
+                                            MessageBox.Show("Система заблокирована на 10 секунд");
+                                        }
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show("Неверный пароль", "Ошибка входа",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        --count;
+                                        if (count == 1)
+                                        {
+                                            CreateImage();
+                                        }
+                                        else
+                                        {
+                                            MessageBox.Show("Система заблокирована на 10 секунд");
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Неверный логин", "Ошибка входа",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    --count;
+                                    if (count == 1)
+                                    {
+                                        CreateImage();
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show("Система заблокирована на 10 секунд");
+                                    }
+                                }
 
                                     }
                                 }
@@ -285,11 +275,6 @@ namespace WindowsFormsApp1
             Thread.Sleep(10000);
         }
 
-        private void button4_Click(object sender, EventArgs e)
-        {
-            textBox3.Clear();
-            pictureBox1.Image = ArrayOfImages[rnd.Next(0, ArrayOfImages.Length)];
-        }
 
         private void button1_MouseClick(object sender, MouseEventArgs e)
         {
@@ -350,6 +335,12 @@ namespace WindowsFormsApp1
             {
                 e.Handled = true;
             }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            textBox3.Clear();
+            pictureBox1.Image = ArrayOfImages[rnd.Next(0, ArrayOfImages.Length)];
         }
     }
 }

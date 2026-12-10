@@ -270,6 +270,7 @@
     <Content Include="Resources\dump\sql\smirnov_role.sql" />
     <Content Include="Resources\dump\sql\smirnov_statusorder.sql" />
     <Content Include="Resources\dump\sql\smirnov_user.sql" />
+    <Content Include="Resources\5.png" />
     <Content Include="Resources\photo\A00001.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
