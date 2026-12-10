@@ -1,11 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using WindowsFormsApp1.Администратор;
 
@@ -13,12 +6,19 @@ namespace WindowsFormsApp1
 {
     public partial class Administrator : Form
     {
-        string connect = null;
-        public Administrator()
+        bool EnSpec = true;
+        public Administrator(bool enabled)
         {
             InitializeComponent();
             label2.Text = Data.UserFIO;
-            connect = Data.connect;
+
+            if(enabled == false)
+            {
+                label2.Text = Data.DefaultName;
+                EnSpec = false;
+                button1.Enabled = false;
+                button2.Enabled = false;
+            }
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -35,8 +35,10 @@ namespace WindowsFormsApp1
 
         private void button3_Click(object sender, EventArgs e)
         {
-            Special_capabilities spec = new Special_capabilities(connect);
+            Special_capabilities spec = new Special_capabilities(EnSpec);
             spec.ShowDialog();
+            button1.Enabled = true;
+            button2.Enabled = true;
         }
 
         private void button4_Click(object sender, EventArgs e)
