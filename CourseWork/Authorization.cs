@@ -1,16 +1,11 @@
 ﻿using MySql.Data.MySqlClient;
-using MySqlX.XDevAPI;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
 using System.Data;
 using System.Drawing;
-using System.Linq;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Security.Cryptography;
 
 namespace WindowsFormsApp1
 {
@@ -59,7 +54,8 @@ namespace WindowsFormsApp1
                 else
                 {
                     string login = textBox1.Text;
-                    string password = textBox2.Text;
+                    string hashPassword = "";
+                    string hashPasswordInDB = "";
                     using (MySqlConnection con = new MySqlConnection(connect))
                     {
                         con.Open();
@@ -103,13 +99,14 @@ namespace WindowsFormsApp1
                                 }
                                 if (reader.Read())
                                 {
-                                    string dbPassword = reader["UserPassword"].ToString();
+                                    hashPassword = GetHashPass(textBox2.Text.ToString());
+                                    hashPasswordInDB = reader["UserPassword"].ToString();
                                     FIO = reader["UserFio"].ToString();
                                     Role = reader["Role"].ToString();
                                     Data.UserFIO = FIO;
                                     Data.UserRole = Role;
                                     Data.UserID = Convert.ToInt32(reader["userId"]);
-                                    if (password == dbPassword && TrueCaptha)
+                                    if (hashPassword == hashPasswordInDB && TrueCaptha)
                                     {
                                         count = 2;
                                         textBox1.Clear();
@@ -190,6 +187,20 @@ namespace WindowsFormsApp1
             }
 
 
+        }
+        string GetHashPass(string password)
+        {
+            byte[] bytesPass = Encoding.UTF8.GetBytes(password);
+            SHA256Managed hashstring = new SHA256Managed();
+            byte[] hash = hashstring.ComputeHash(bytesPass);
+            string hashPasswd = string.Empty;
+            foreach (byte x in hash)
+            {
+                hashPasswd += String.Format("{0:x2}", x);
+            }
+            hashstring.Dispose();
+
+            return hashPasswd;
         }
 
         private void button2_Click(object sender, EventArgs e)
