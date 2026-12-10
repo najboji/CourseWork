@@ -9,7 +9,6 @@ namespace WindowsFormsApp1
 {
     public class LoadData
     {
-        const string DatabaseName = "smirnov";
         const string DumpFileName = "dump.sql";
 
         public static void EnsureDatabaseExists()
@@ -58,7 +57,7 @@ namespace WindowsFormsApp1
                     "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA " +
                     "WHERE SCHEMA_NAME = @db;", con))
                 {
-                    cmd.Parameters.AddWithValue("@db", DatabaseName);
+                    cmd.Parameters.AddWithValue("@db", Data.db);
                     if (cmd.ExecuteScalar() != null)
                         return;
                 }
@@ -84,10 +83,10 @@ namespace WindowsFormsApp1
                         scriptText = scriptText.Substring(1);
 
                     if (!scriptText.TrimStart().StartsWith("USE", StringComparison.OrdinalIgnoreCase))
-                        scriptText = "USE `" + DatabaseName + "`;\n" + scriptText;
+                        scriptText = "USE `" + Data.db + "`;\n" + scriptText;
 
                     using (MySqlCommand createCmd = new MySqlCommand(
-                        "CREATE DATABASE IF NOT EXISTS `" + DatabaseName +
+                        "CREATE DATABASE IF NOT EXISTS `" + Data.db +
                         "` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;", con))
                     {
                         createCmd.ExecuteNonQuery();

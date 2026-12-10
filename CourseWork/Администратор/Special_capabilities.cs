@@ -14,15 +14,20 @@ namespace WindowsFormsApp1
     {
         string sqlPath = "";
         string connect = Data.connect;
-        public Special_capabilities(string con)
+        public Special_capabilities(bool enabled)
         {
             InitializeComponent();
-            Load_Tables();
             button1.Enabled = false;
             button2.Enabled = false;
+            Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            if (enabled == false)
+            {
+                button3.Enabled = false;
+                return;
+            }
+            Load_Tables();
             comboBox1.TextChanged += ValidateForm;
             comboBox2.TextChanged += ValidateForm;
-            Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
         }
         private void ValidateForm(object sender, EventArgs e)
         {
@@ -46,7 +51,7 @@ namespace WindowsFormsApp1
                 DataTable dataTable = new DataTable();
                 da.Fill(dataTable);
 
-                string column = $"Tables_in_{con.Database}";
+                string column = $"Tables_in_{Data.db}";
 
                 comboBox1.DataSource = dataTable.Copy();
                 comboBox1.DisplayMember = column;
@@ -336,9 +341,8 @@ namespace WindowsFormsApp1
 
             try
             {
-                string serverConnect = @"host=localhost;uid=root;pwd=root;";
 
-                using (MySqlConnection con = new MySqlConnection(serverConnect))
+                using (MySqlConnection con = new MySqlConnection(connect))
                 {
                     con.Open();
 
@@ -354,9 +358,10 @@ namespace WindowsFormsApp1
                     new MySqlScript(con, scriptText).Execute();
                 }
 
-                Load_Tables();
                 MessageBox.Show("База данных восстановлена.",
                     "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Load_Tables();
+                button3.Enabled = true;
             }
             catch (Exception ex)
             {
