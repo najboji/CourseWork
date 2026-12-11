@@ -50,6 +50,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Administrator admin = new Administrator(true);
+            admin.ShowDialog();
         }
 
         public void Load_Tables()

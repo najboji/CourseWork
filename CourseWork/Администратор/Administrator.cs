@@ -58,11 +58,13 @@ namespace WindowsFormsApp1
 
         private void button4_Click(object sender, EventArgs e)
         {
-            inactivityTimer.Stop();
             DialogResult result = MessageBox.Show("Вы действительно хотите выйти?", "Выход", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                this.Close();
+                inactivityTimer.Stop();
+                this.Hide();
+                Authorization auth = new Authorization();
+                auth.Show();
             }
         }
 

@@ -72,6 +72,8 @@ namespace WindowsFormsApp1.Администратор
         {
             inactivityTimer.Stop();
             this.Hide();
+            Administrator admin = new Administrator(true);
+            admin.ShowDialog();
         }
 
         private void button1_Click(object sender, EventArgs e)

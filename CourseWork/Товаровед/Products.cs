@@ -115,6 +115,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Commodity_specialist spec = new Commodity_specialist();
+            spec.ShowDialog();
         }
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)

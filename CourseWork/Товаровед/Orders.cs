@@ -112,6 +112,8 @@ namespace WindowsFormsApp1
         {
             if (ID != 0)
             {
+                inactivityTimer.Stop();
+                this.Hide();
                 Product_view_commodity_specialist prod = new Product_view_commodity_specialist(ID);
                 prod.ShowDialog();
                 LoadData();
@@ -126,6 +128,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Commodity_specialist spec = new Commodity_specialist();
+            spec.ShowDialog();
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

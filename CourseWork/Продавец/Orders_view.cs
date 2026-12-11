@@ -100,6 +100,8 @@ namespace WindowsFormsApp1
         private void button1_Click(object sender, EventArgs e)
         {
             if(ID != 0){
+                inactivityTimer.Stop();
+                this.Hide();
                 Product_view_manager prod = new Product_view_manager(ID);
                 prod.ShowDialog();
             }
@@ -112,6 +114,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Manager manager = new Manager();
+            manager.ShowDialog();
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

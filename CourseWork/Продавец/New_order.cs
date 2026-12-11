@@ -69,6 +69,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Manager manager = new Manager();
+            manager.ShowDialog();
         }
         private void LoadProduct(string command)
         {

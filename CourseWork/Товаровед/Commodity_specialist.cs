@@ -29,6 +29,8 @@ namespace WindowsFormsApp1
             {
                 inactivityTimer.Stop();
                 this.Hide();
+                Authorization auth = new Authorization();
+                auth.Show();
             }
         }
 

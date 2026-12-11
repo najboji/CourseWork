@@ -78,6 +78,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Orders_view orders = new Orders_view();
+            orders.ShowDialog();
         }
 
         private void timer1_Tick(object sender, EventArgs e)

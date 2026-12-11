@@ -67,6 +67,8 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
+            Manager manager = new Manager();
+            manager.ShowDialog();
         }
 
         private void button1_Click(object sender, EventArgs e)
