@@ -170,10 +170,12 @@ namespace WindowsFormsApp1
                                             if (hashPassword == hashPasswordInDB && TrueCaptha)
                                             {
                                                 count = 2;
+                                                comboBox1.SelectedIndex = -1;
                                                 textBox2.Clear();
                                                 pictureBox1.Visible = false;
                                                 textBox3.Visible = false;
                                                 button4.Visible = false;
+                                                this.Hide();
                                                 if (Role == "1")
                                                 {
                                                     Administrator admin = new Administrator(true);
