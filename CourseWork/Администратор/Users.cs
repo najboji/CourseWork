@@ -18,6 +18,7 @@ namespace WindowsFormsApp1
         {
             InitializeComponent();
             label2.Text = Data.UserFIO;
+            button2.Enabled = false;
             button5.Enabled = false;
             lastActivity = DateTime.Now;
             inactivityTimer = new Timer { Interval = 1000 };
@@ -45,7 +46,7 @@ namespace WindowsFormsApp1
         {
             bool FIO = !string.IsNullOrWhiteSpace(textBox1.Text);
             bool login = !string.IsNullOrWhiteSpace(textBox2.Text);
-            bool password = !string.IsNullOrWhiteSpace(textBox2.Text);
+            bool password = !string.IsNullOrWhiteSpace(textBox3.Text);
             bool role = comboBox1.SelectedIndex != -1;
 
             button5.Enabled = FIO && login && password && role;
@@ -171,7 +172,6 @@ namespace WindowsFormsApp1
             {
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
-
                     string add = @"INSERT INTO User
                                 (UserFIO,
                                 UserLogin,
@@ -193,6 +193,14 @@ namespace WindowsFormsApp1
                         textBox2.Text = null;
                         textBox3.Text = null;
                         comboBox1.SelectedIndex = -1;
+                        return;
+                    }
+                    else if (string.IsNullOrWhiteSpace(textBox1.Text)
+                    || string.IsNullOrWhiteSpace(textBox2.Text)
+                    || string.IsNullOrWhiteSpace(textBox3.Text)
+                    || comboBox1.SelectedIndex == -1)
+                    {
+                        MessageBox.Show("Все поля должны быть заполнены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                     else
@@ -245,6 +253,7 @@ namespace WindowsFormsApp1
                 textBox1.Text = row.Cells["ФИО"].Value?.ToString();
                 textBox2.Text = row.Cells["Логин"].Value?.ToString();
                 comboBox1.Text = row.Cells["Роль"].Value.ToString();
+                button2.Enabled = true;
             }
         }
 
@@ -264,20 +273,7 @@ namespace WindowsFormsApp1
             {
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
-                    string checkLoginQuery = @"SELECT COUNT(*) FROM User WHERE UserLogin=@UserLogin;";
                     con.Open();
-                    MySqlCommand cmdCheck = new MySqlCommand(checkLoginQuery, con);
-                    cmdCheck.Parameters.AddWithValue("@UserLogin", textBox2.Text);
-                    int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
-                    if (count > 0)
-                    {
-                        MessageBox.Show("Ошибка! - Такой логин уже существует", "Дубликат", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        textBox1.Text = null;
-                        textBox2.Text = null;
-                        textBox3.Text = null;
-                        comboBox1.SelectedIndex = -1;
-                        return;
-                    }
                     string query = @"UPDATE User 
                                    SET UserFIO = @UserFIO,
                                    UserLogin = @UserLogin,
@@ -292,10 +288,21 @@ namespace WindowsFormsApp1
                         MessageBox.Show("Отредактируйте запись!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
+                    else if(string.IsNullOrWhiteSpace(textBox1.Text)
+                        || string.IsNullOrWhiteSpace(textBox2.Text)
+                        || comboBox1.SelectedIndex == -1)
+                    {
+                        MessageBox.Show("Все поля должны быть заполнены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    string password = dataGridView1.CurrentRow.Cells["Пароль"].Value.ToString();
+                    if (!string.IsNullOrWhiteSpace(textBox3.Text)){
+                    password = textBox3.Text;
+                    }
                     MySqlCommand cmd = new MySqlCommand(query, con);
                     cmd.Parameters.AddWithValue("@UserFIO", textBox1.Text);
                     cmd.Parameters.AddWithValue("@UserLogin", textBox2.Text);
-                    cmd.Parameters.AddWithValue("@UserPassword", textBox3.Text);
+                    cmd.Parameters.AddWithValue("@UserPassword", GetHashPass(password));
                     cmd.Parameters.AddWithValue("@Role", comboBox1.SelectedValue);
                     cmd.Parameters.AddWithValue("@UserId", id);
                     cmd.ExecuteNonQuery();
@@ -306,7 +313,7 @@ namespace WindowsFormsApp1
                     textBox2.Text = null;
                     textBox3.Text = null;
                     comboBox1.SelectedIndex = -1;
-
+                    button2.Enabled = false;
                     Fill_DataGridView();
                     dataGridView1.ClearSelection();
                     textBox3.PasswordChar = '*';

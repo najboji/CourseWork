@@ -114,7 +114,7 @@ namespace WindowsFormsApp1
             {
                 inactivityTimer.Stop();
                 this.Hide();
-                Product_view_commodity_specialist prod = new Product_view_commodity_specialist(ID);
+                Product_view_manager prod = new Product_view_manager(ID);
                 prod.ShowDialog();
                 LoadData();
             }

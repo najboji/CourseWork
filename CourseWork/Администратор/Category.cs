@@ -132,15 +132,6 @@ namespace WindowsFormsApp1.Администратор
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
                     con.Open();
-                    string checkLoginQuery = @"SELECT COUNT(*) FROM Category WHERE CategoryName=@CategoryName;";
-                    MySqlCommand cmdCheck = new MySqlCommand(checkLoginQuery, con);
-                    cmdCheck.Parameters.AddWithValue("@CategoryName", textBox1.Text);
-                    int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
-                    if (count > 0)
-                    {
-                        MessageBox.Show("Ошибка! - Такая категория уже существует", "Дубликат", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
                     string query = @"UPDATE Category 
                                    SET CategoryName = @CategoryName
                                    WHERE CategoryId = @CategoryId";

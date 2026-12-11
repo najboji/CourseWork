@@ -102,7 +102,7 @@ namespace WindowsFormsApp1
             if(ID != 0){
                 inactivityTimer.Stop();
                 this.Hide();
-                Product_view_manager prod = new Product_view_manager(ID);
+                Product_view_commodity_specialist prod = new Product_view_commodity_specialist(ID);
                 prod.ShowDialog();
             }
             else{

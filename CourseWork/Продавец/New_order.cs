@@ -1,9 +1,11 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.IO;
-using System.Configuration;
+using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 using Word = Microsoft.Office.Interop.Word;
 
@@ -340,7 +342,7 @@ namespace WindowsFormsApp1
                         cmdComp.Parameters.AddWithValue("@oid", label5.Text);
                         cmdComp.Parameters.AddWithValue("@prod", row.Cells["Артикул"].Value.ToString());
                         cmdComp.Parameters.AddWithValue("@cnt", Convert.ToInt32(row.Cells["Количество"].Value));
-                        cmdComp.Parameters.AddWithValue("@cost", Convert.ToDecimal(row.Cells["Сумма"].Value));
+                        cmdComp.Parameters.AddWithValue("@cost", Convert.ToDecimal(row.Cells["Цена"].Value));
                         cmdComp.ExecuteNonQuery();
 
                         MySqlCommand cmdStock = new MySqlCommand(
@@ -363,23 +365,56 @@ namespace WindowsFormsApp1
                         ReplaceBookmarkText(doc, "User", Data.UserFIO);
                         ReplaceBookmarkText(doc, "TotalSum", label24.Text);
 
-
-
-                        var sb = new System.Text.StringBuilder();
-                        sb.AppendLine("Артикул|\tНазвание товара|\tКол-во|\tЦена|\tСумма");
-
+                        var rows = new List<DataGridViewRow>();
                         foreach (DataGridViewRow row in dataGridView2.Rows)
                         {
                             if (row.IsNewRow) continue;
-                            string article = row.Cells["Артикул"].Value.ToString();
-                            string name = row.Cells["Название"].Value.ToString();
-                            int count = Convert.ToInt32(row.Cells["Количество"].Value);
-                            decimal price = Convert.ToDecimal(row.Cells["Цена"].Value);
-                            decimal totalItem = price * count;
-                            sb.AppendLine($"{article}|\t{name}|\t{count}|\t{price}|\t{totalItem}");
+                            rows.Add(row);
                         }
-                        ReplaceBookmarkText(doc, "Items", sb.ToString());
 
+                        if (doc.Bookmarks.Exists("Items"))
+                        {
+                            Word.Range rng = doc.Bookmarks["Items"].Range;
+                            Word.Table tbl = doc.Tables.Add(rng, rows.Count + 1, 5);
+                            tbl.Borders.Enable = 1;
+                            tbl.Range.Font.Name = "Times New Roman";
+                            tbl.Range.Font.Size = 11;
+
+                            float[] widths = { 75f, 195f, 50f, 70f, 70f };
+                            for (int i = 1; i <= 5; i++)
+                                tbl.Columns[i].Width = widths[i - 1];
+
+                            string[] headers = { "Артикул", "Название товара", "Кол-во", "Цена", "Сумма" };
+                            for (int i = 0; i < 5; i++)
+                            {
+                                Word.Cell cell = tbl.Cell(1, i + 1);
+                                cell.Range.Text = headers[i];
+                                cell.Range.Font.Bold = 1;
+                                cell.Range.ParagraphFormat.Alignment = Word.WdParagraphAlignment.wdAlignParagraphCenter;
+                                cell.Shading.BackgroundPatternColor = (Word.WdColor)0xE8E8E8;
+                            }
+
+                            int r = 2;
+                            foreach (DataGridViewRow row in rows)
+                            {
+                                string article = row.Cells["Артикул"].Value.ToString();
+                                string name = row.Cells["Название"].Value.ToString();
+                                int count = Convert.ToInt32(row.Cells["Количество"].Value);
+                                decimal price = Convert.ToDecimal(row.Cells["Цена"].Value);
+                                decimal totalItem = price * count;
+
+                                tbl.Cell(r, 1).Range.Text = article;
+                                tbl.Cell(r, 2).Range.Text = name;
+                                tbl.Cell(r, 3).Range.Text = count.ToString();
+                                tbl.Cell(r, 4).Range.Text = price.ToString("0.00");
+                                tbl.Cell(r, 5).Range.Text = totalItem.ToString("0.00");
+
+                                tbl.Cell(r, 3).Range.ParagraphFormat.Alignment = Word.WdParagraphAlignment.wdAlignParagraphCenter;
+                                tbl.Cell(r, 4).Range.ParagraphFormat.Alignment = Word.WdParagraphAlignment.wdAlignParagraphRight;
+                                tbl.Cell(r, 5).Range.ParagraphFormat.Alignment = Word.WdParagraphAlignment.wdAlignParagraphRight;
+                                r++;
+                            }
+                        }
                         doc.SaveAs(savePath);
                         doc.Close();
                         wordApp.Quit();
@@ -389,11 +424,15 @@ namespace WindowsFormsApp1
                         System.Runtime.InteropServices.Marshal.ReleaseComObject(doc);
                         System.Runtime.InteropServices.Marshal.ReleaseComObject(wordApp);
                     }
+
                 }
-                
+
                 MessageBox.Show("Заказ успешно оформлен!", "Готово",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.Close();
+                inactivityTimer.Stop();
+                this.Hide();
+                Orders_view orders = new Orders_view();
+                orders.ShowDialog();
             }
             catch (Exception ex)
             {

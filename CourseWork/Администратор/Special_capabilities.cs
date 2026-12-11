@@ -97,17 +97,22 @@ namespace WindowsFormsApp1
                     return;
                 }
 
+                sqlText = System.Text.RegularExpressions.Regex.Replace(
+                    sqlText, @"\bINSERT\s+INTO\b", "REPLACE INTO",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                sqlText = "SET FOREIGN_KEY_CHECKS=0;\n" + sqlText;
+
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
                     con.Open();
-
                     MySqlScript script = new MySqlScript(con, sqlText);
                     script.Execute();
 
-                    MessageBox.Show(
-                        $"Импорт завершён.",
-                        "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Импорт завершён.", "Готово",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                comboBox1.SelectedIndex = -1;
             }
             catch (MySqlException ex)
             {
@@ -228,6 +233,7 @@ namespace WindowsFormsApp1
                     MessageBox.Show("Экспорт завершён успешно!",
                         "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                comboBox2.SelectedIndex = -1;
             }
             catch (MySqlException ex)
             {

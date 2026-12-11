@@ -79,7 +79,8 @@ namespace WindowsFormsApp1
             using (MySqlConnection con = new MySqlConnection(connect)){
                 con.Open();
                 MySqlCommand cmd1 = new MySqlCommand("SELECT DateOfRegistration FROM `Order` WHERE `OrderId` = " + Id + ";", con);
-                label5.Text = cmd1.ExecuteScalar().ToString();
+                object result = cmd1.ExecuteScalar();
+                label5.Text = result is DateTime dt ? dt.ToString("dd.MM.yyyy") : "";
 
                 MySqlCommand cmd2 = new MySqlCommand("SELECT OrderCost FROM `Order` WHERE `OrderId` = " + Id + ";", con);
                 label7.Text += cmd2.ExecuteScalar().ToString();
@@ -96,7 +97,7 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
-            Orders order = new Orders();
+            Orders_view order = new Orders_view();
             order.ShowDialog();
         }
 

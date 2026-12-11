@@ -58,7 +58,10 @@ namespace WindowsFormsApp1
                     dataGridView1.Columns["CompositionOrderId"].Visible = false;
 
                     MySqlCommand cmd1 = new MySqlCommand("SELECT DateOfRegistration FROM `Order` WHERE `OrderId` = " + Id + ";", con);
-                    label5.Text = cmd1.ExecuteScalar().ToString();
+
+                    object result = cmd1.ExecuteScalar();
+                    label5.Text = result is DateTime dt? dt.ToString("dd.MM.yyyy") : "";
+
 
                     MySqlCommand cmd2 = new MySqlCommand("SELECT OrderCost FROM `Order` WHERE `OrderId` = " + Id + ";", con);
                     label7.Text += cmd2.ExecuteScalar().ToString();
@@ -78,7 +81,7 @@ namespace WindowsFormsApp1
         {
             inactivityTimer.Stop();
             this.Hide();
-            Orders_view orders = new Orders_view();
+            Orders orders = new Orders();
             orders.ShowDialog();
         }
 

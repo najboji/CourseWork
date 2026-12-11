@@ -5,6 +5,8 @@ using System.ComponentModel;
 using System.Configuration;
 using System.Data;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolBar;
 
 
 namespace WindowsFormsApp1
@@ -20,6 +22,7 @@ namespace WindowsFormsApp1
             label2.Text = Data.UserFIO;
             lastActivity = DateTime.Now;
             inactivityTimer = new Timer { Interval = 1000 };
+            button2.Enabled = false;
             inactivityTimer.Tick += timer1_Tick;
             inactivityTimer.Start();
             Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
@@ -83,6 +86,10 @@ namespace WindowsFormsApp1
                                 VALUES
                                 (@ClientFIO,
                                 @ClientNumber)";
+                    if (maskedTextBox1.Text.Length != 16){
+                        MessageBox.Show("Неккоректный номер телефона!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
                     string checkLoginQuery = @"SELECT COUNT(*) FROM Client WHERE ClientNumber=@ClientNumber;";
                     con.Open();
                     MySqlCommand cmdCheck = new MySqlCommand(checkLoginQuery, con);
@@ -105,8 +112,9 @@ namespace WindowsFormsApp1
 
                         textBox1.Text = null;
                         maskedTextBox1.Text = null;
-                        dataGridView1.ClearSelection();
+
                         Fill_DataGridView();
+                        dataGridView1.ClearSelection();
                     }
                 }
             }
@@ -123,21 +131,17 @@ namespace WindowsFormsApp1
                 MessageBox.Show("Выберите запись для редактирования!");
                 return;
             }
+            if (maskedTextBox1.Text.Length != 16)
+            {
+                MessageBox.Show("Неккоректный номер телефона!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             int id = (int)dataGridView1.CurrentRow.Cells["ClientId"].Value;
             try
             {
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
-                    string checkLoginQuery = @"SELECT COUNT(*) FROM Client WHERE ClientNumber=@ClientNumber;";
                     con.Open();
-                    MySqlCommand cmdCheck = new MySqlCommand(checkLoginQuery, con);
-                    cmdCheck.Parameters.AddWithValue("@ClientNumber", maskedTextBox1.Text);
-                    int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
-                    if (count > 0)
-                    {
-                        MessageBox.Show("Ошибка! - Такой номер телефона уже существует", "Дубликат", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        return;
-                    }
                     string query = @"UPDATE Client 
                                    SET ClientFIO = @ClientFIO,
                                    ClientNumber = @ClientNumber
@@ -157,8 +161,9 @@ namespace WindowsFormsApp1
                     MessageBox.Show("Данные обновлены!");
                     textBox1.Text = null;
                     maskedTextBox1.Text = null;
-                    dataGridView1.ClearSelection();
+
                     Fill_DataGridView();
+                    dataGridView1.ClearSelection();
                 }
             }
             catch (Exception ex)
@@ -174,6 +179,7 @@ namespace WindowsFormsApp1
                 DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
                 textBox1.Text = row.Cells["ФИО"].Value?.ToString();
                 maskedTextBox1.Text = row.Cells["Телефон"].Value?.ToString();
+                button2.Enabled = true;
             }
         }
 
@@ -201,8 +207,9 @@ namespace WindowsFormsApp1
                     }
                     textBox1.Text = null;
                     maskedTextBox1.Text = null;
-                    dataGridView1.ClearSelection();
+
                     Fill_DataGridView();
+                    dataGridView1.ClearSelection();
                 }
             }
             catch (MySqlException ex) when (ex.Number == 1451)

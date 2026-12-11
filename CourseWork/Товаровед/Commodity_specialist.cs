@@ -36,12 +36,16 @@ namespace WindowsFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             Products prod = new Products();
             prod.ShowDialog();
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             Orders order = new Orders();
             order.ShowDialog();
         }

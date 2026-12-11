@@ -150,16 +150,16 @@
     <Compile Include="Продавец\Products_manager.Designer.cs">
       <DependentUpon>Products_manager.cs</DependentUpon>
     </Compile>
-    <Compile Include="Товаровед\Product_view_commodity_specialist.cs">
+    <Compile Include="Продавец\Product_view_commodity_specialist.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Товаровед\Product_view_commodity_specialist.Designer.cs">
+    <Compile Include="Продавец\Product_view_commodity_specialist.Designer.cs">
       <DependentUpon>Product_view_commodity_specialist.cs</DependentUpon>
     </Compile>
-    <Compile Include="Продавец\Product_view_manager.cs">
+    <Compile Include="Товаровед\Product_view_manager.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Продавец\Product_view_manager.Designer.cs">
+    <Compile Include="Товаровед\Product_view_manager.Designer.cs">
       <DependentUpon>Product_view_manager.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
@@ -212,10 +212,10 @@
     <EmbeddedResource Include="Продавец\Products_manager.resx">
       <DependentUpon>Products_manager.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Товаровед\Product_view_commodity_specialist.resx">
+    <EmbeddedResource Include="Продавец\Product_view_commodity_specialist.resx">
       <DependentUpon>Product_view_commodity_specialist.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Продавец\Product_view_manager.resx">
+    <EmbeddedResource Include="Товаровед\Product_view_manager.resx">
       <DependentUpon>Product_view_manager.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">

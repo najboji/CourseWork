@@ -23,6 +23,7 @@ namespace WindowsFormsApp1
             InitializeComponent();
             label2.Text = Data.UserFIO;
             button1.Enabled = false;
+            button2.Enabled = false;
             textBox1.TextChanged += ValidateForm;
             textBox2.TextChanged += ValidateForm;
             textBox3.TextChanged += ValidateForm;
@@ -132,6 +133,7 @@ namespace WindowsFormsApp1
                 textBox6.Text = row.Cells["Артикул"].Value?.ToString();
                 comboBox1.Text = row.Cells["Категория"].Value.ToString();
                 Photo = row.Cells["ProductPhoto"].Value.ToString();
+                button2.Enabled = true;
                 if (!string.IsNullOrEmpty(Photo))
                 {
                     ImagePath = "Resources/photo/" + Photo;
@@ -140,6 +142,7 @@ namespace WindowsFormsApp1
                 else
                 {
                     pictureBox1.ImageLocation = "Resources/photo/picture.png";
+                    Photo = "picture.png";
                 }
             }
         }
@@ -272,6 +275,20 @@ namespace WindowsFormsApp1
                         MessageBox.Show("Ошибка! - Такое артикул уже существует", "Дубликат", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
+                    else if (string.IsNullOrWhiteSpace(textBox1.Text)
+                    || string.IsNullOrWhiteSpace(textBox2.Text)
+                    || string.IsNullOrWhiteSpace(textBox3.Text)
+                    || string.IsNullOrWhiteSpace(textBox4.Text)
+                    || string.IsNullOrWhiteSpace(textBox6.Text)
+                    || comboBox1.SelectedIndex == -1)
+                    {
+                        MessageBox.Show("Все поля должны быть заполнены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    else if(textBox6.Text.Length != 6){
+                        MessageBox.Show("Артикул имеет неверный формат!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
                     else
                     {
                         MySqlCommand cmd = new MySqlCommand(add, con);
@@ -294,6 +311,7 @@ namespace WindowsFormsApp1
                         comboBox1.SelectedIndex = -1;
                         pictureBox1.Image = null;
                         LoadData();
+                        dataGridView1.ClearSelection();
                     }
                 }
             }
@@ -316,14 +334,15 @@ namespace WindowsFormsApp1
 
                 using (MySqlConnection con = new MySqlConnection(connect))
                 {
-                    string checkLoginQuery = @"SELECT COUNT(*) FROM Product WHERE ArticleProduct=@ArticleProduct;";
                     con.Open();
-                    MySqlCommand cmdCheck = new MySqlCommand(checkLoginQuery, con);
-                    cmdCheck.Parameters.AddWithValue("@ArticleProduct", textBox6.Text);
-                    int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
-                    if (count > 0)
+
+                    if (string.IsNullOrWhiteSpace(textBox1.Text)
+                    || string.IsNullOrWhiteSpace(textBox2.Text)
+                    || string.IsNullOrWhiteSpace(textBox3.Text)
+                    || string.IsNullOrWhiteSpace(textBox4.Text)
+                    || comboBox1.SelectedIndex == -1)
                     {
-                        MessageBox.Show("Ошибка! - Такое артикул уже существует", "Дубликат", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Все поля должны быть заполнены!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
                     string query = @"UPDATE Product 
@@ -341,7 +360,7 @@ namespace WindowsFormsApp1
                     cmd.Parameters.AddWithValue("@ProductDescription", textBox2.Text);
                     cmd.Parameters.AddWithValue("@ProductCount", textBox3.Text);
                     cmd.Parameters.AddWithValue("@ProductPrice", textBox4.Text);
-                    cmd.Parameters.AddWithValue("@ProductPhoto", FileSafe);
+                    cmd.Parameters.AddWithValue("@ProductPhoto", Photo);
                     cmd.Parameters.AddWithValue("@ArticleProduct", article);
                     cmd.ExecuteNonQuery();
                     MessageBox.Show("Данные обновлены!");
@@ -353,6 +372,8 @@ namespace WindowsFormsApp1
                     comboBox1.SelectedIndex = -1;
                     pictureBox1.Image = null;
                     LoadData();
+                    dataGridView1.ClearSelection();
+                    button2.Enabled = true;
                 }
             }
             catch (Exception ex)
@@ -391,6 +412,7 @@ namespace WindowsFormsApp1
                     comboBox1.SelectedIndex = -1;
                     pictureBox1.Image = null;
                     LoadData();
+                    dataGridView1.ClearSelection();
                 }
             }
             catch (MySqlException ex) when (ex.Number == 1451)
@@ -418,6 +440,7 @@ namespace WindowsFormsApp1
         private void button5_Click(object sender, EventArgs e)
         {
             pictureBox1.ImageLocation = "Resources/photo/picture.png";
+            Photo = "picture.png";
         }
 
         private void textBox5_KeyPress(object sender, KeyPressEventArgs e)

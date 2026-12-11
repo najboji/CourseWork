@@ -24,24 +24,32 @@ namespace WindowsFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             Products_manager prod = new Products_manager();
             prod.ShowDialog();
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             Clients clients = new Clients();
             clients.ShowDialog();
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             New_order new_Order = new New_order();
             new_Order.ShowDialog();
         }
 
         private void button5_Click(object sender, EventArgs e)
         {
+            inactivityTimer.Stop();
+            this.Hide();
             Orders_view orders = new Orders_view();
             orders.ShowDialog();
         }
