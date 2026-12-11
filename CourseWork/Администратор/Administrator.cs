@@ -33,6 +33,7 @@ namespace WindowsFormsApp1
         private void button1_Click(object sender, EventArgs e)
         {
             inactivityTimer.Stop();
+            this.Hide();
             Users user = new Users();
             user.ShowDialog();
         }
@@ -40,6 +41,7 @@ namespace WindowsFormsApp1
         private void button2_Click(object sender, EventArgs e)
         {
             inactivityTimer.Stop();
+            this.Hide();
             Category category = new Category();
             category.ShowDialog();
         }
@@ -47,6 +49,7 @@ namespace WindowsFormsApp1
         private void button3_Click(object sender, EventArgs e)
         {
             inactivityTimer.Stop();
+            this.Hide();
             Special_capabilities spec = new Special_capabilities(EnSpec);
             spec.ShowDialog();
             button1.Enabled = true;

@@ -4,18 +4,27 @@ using System.Data;
 using System.Text;
 using System.Windows.Forms;
 using System.Security.Cryptography;
+using System.Configuration;
 
 namespace WindowsFormsApp1
 {
     public partial class Users : Form
     {
         string connect = Data.connect;
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         public Users()
         {
             InitializeComponent();
             label2.Text = Data.UserFIO;
             button5.Enabled = false;
-
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             textBox1.TextChanged += ValidateForm;
             textBox2.TextChanged += ValidateForm;
             textBox3.TextChanged += ValidateForm;
@@ -120,7 +129,8 @@ namespace WindowsFormsApp1
 
         private void button4_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -399,6 +409,27 @@ namespace WindowsFormsApp1
             {
                 e.Handled = true;
             }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void Users_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void Users_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

@@ -1,20 +1,16 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Configuration;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace WindowsFormsApp1
 {
     public partial class Product_view_commodity_specialist : Form
     {
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         int Id = 0;
         public Product_view_commodity_specialist(int ID)
         {
@@ -22,6 +18,12 @@ namespace WindowsFormsApp1
             label2.Text = Data.UserFIO;
             label10.Text += ID;
             Id = ID;
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
         }
         string connect = Data.connect;
@@ -92,7 +94,8 @@ namespace WindowsFormsApp1
 
         private void button4_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -121,6 +124,27 @@ namespace WindowsFormsApp1
             {
                 MessageBox.Show("Ошибка обновления: " + ex.Message);
             }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void Product_view_commodity_specialist_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void Product_view_commodity_specialist_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

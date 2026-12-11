@@ -1,28 +1,27 @@
 ﻿using MySql.Data.MySqlClient;
-using MySqlX.XDevAPI.Relational;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolBar;
+using System.Configuration;
 
 namespace WindowsFormsApp1.Администратор
 {
     public partial class Category : Form
     {
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         public Category()
         {
             InitializeComponent();
             label2.Text = Data.UserFIO;
             button1.Enabled = false;
-
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             textBox1.TextChanged += ValidateForm;
             Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
         }
@@ -71,7 +70,8 @@ namespace WindowsFormsApp1.Администратор
 
         private void button4_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -220,6 +220,27 @@ namespace WindowsFormsApp1.Администратор
             {
                 e.Handled = true;
             }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void Category_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void Category_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

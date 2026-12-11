@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Runtime.Remoting.Contexts;
+using System.Configuration;
 using System.Text;
 using System.Windows.Forms;
 
@@ -12,6 +12,9 @@ namespace WindowsFormsApp1
 {
     public partial class Special_capabilities : Form
     {
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         string sqlPath = "";
         string connect = Data.connect;
         public Special_capabilities(bool enabled)
@@ -19,6 +22,12 @@ namespace WindowsFormsApp1
             InitializeComponent();
             button1.Enabled = false;
             button2.Enabled = false;
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
             if (enabled == false)
             {
@@ -39,7 +48,8 @@ namespace WindowsFormsApp1
 
         private void button5_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
 
         public void Load_Tables()
@@ -373,6 +383,27 @@ namespace WindowsFormsApp1
         private void Special_capabilities_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void Special_capabilities_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void Special_capabilities_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

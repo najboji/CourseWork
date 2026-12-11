@@ -15,6 +15,9 @@ namespace WindowsFormsApp1
 {
     public partial class Products : Form
     {
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         public Products()
         {
             InitializeComponent();
@@ -26,6 +29,12 @@ namespace WindowsFormsApp1
             textBox4.TextChanged += ValidateForm;
             textBox6.TextChanged += ValidateForm;
             comboBox1.TextChanged += ValidateForm;
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
         }
         string ImagePath = null;
@@ -104,7 +113,8 @@ namespace WindowsFormsApp1
 
         private void button4_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -471,6 +481,27 @@ namespace WindowsFormsApp1
             {
                 e.Handled = true;
             }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void Products_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void Products_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

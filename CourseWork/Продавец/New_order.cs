@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using System.Configuration;
 using System.Windows.Forms;
 using Word = Microsoft.Office.Interop.Word;
 
@@ -10,6 +11,9 @@ namespace WindowsFormsApp1
 {
     public partial class New_order : Form
     {
+        int InactivityTimeoutSeconds;
+        Timer inactivityTimer;
+        DateTime lastActivity;
         string connect = Data.connect;
         string commandProduct = @"SELECT ArticleProduct AS Артикул,
                         CategoryName AS Категория,
@@ -36,6 +40,12 @@ namespace WindowsFormsApp1
             dataGridView2.Columns["Количество"].ValueType = typeof(int);
             dataGridView2.Columns["Цена"].ValueType = typeof(decimal);
             dataGridView2.Columns["Сумма"].ValueType = typeof(decimal);
+            lastActivity = DateTime.Now;
+            inactivityTimer = new Timer { Interval = 1000 };
+            inactivityTimer.Tick += timer1_Tick;
+            inactivityTimer.Start();
+            Configuration currentConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            InactivityTimeoutSeconds = Convert.ToInt32(currentConfig.AppSettings.Settings["inactive"].Value);
             using (MySqlConnection con = new MySqlConnection(connect))
             {
                 con.Open();
@@ -57,7 +67,8 @@ namespace WindowsFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.Close();
+            inactivityTimer.Stop();
+            this.Hide();
         }
         private void LoadProduct(string command)
         {
@@ -401,6 +412,27 @@ namespace WindowsFormsApp1
         private void maskedTextBox1_TextChanged(object sender, EventArgs e)
         {
             
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if ((DateTime.Now - lastActivity).TotalSeconds >= InactivityTimeoutSeconds)
+            {
+                inactivityTimer.Stop();
+                Authorization auth = new Authorization();
+                auth.Show();
+                this.Hide();
+            }
+        }
+
+        private void New_order_MouseMove(object sender, MouseEventArgs e)
+        {
+            lastActivity = DateTime.Now;
+        }
+
+        private void New_order_KeyDown(object sender, KeyEventArgs e)
+        {
+            lastActivity = DateTime.Now;
         }
     }
 }

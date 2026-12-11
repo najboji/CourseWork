@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Special_capabilities));
             this.button1 = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
@@ -39,6 +40,7 @@
             this.button5 = new System.Windows.Forms.Button();
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
             this.comboBox2 = new System.Windows.Forms.ComboBox();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
             this.SuspendLayout();
             // 
             // button1
@@ -164,6 +166,10 @@
             this.comboBox2.TabIndex = 13;
             this.comboBox2.TextChanged += new System.EventHandler(this.ValidateForm);
             // 
+            // timer1
+            // 
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
             // Special_capabilities
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -186,6 +192,8 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Спец. возможности";
             this.Load += new System.EventHandler(this.Special_capabilities_Load);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Special_capabilities_KeyDown);
+            this.MouseMove += new System.Windows.Forms.MouseEventHandler(this.Special_capabilities_MouseMove);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -203,5 +211,6 @@
         private System.Windows.Forms.Button button5;
         private System.Windows.Forms.OpenFileDialog openFileDialog1;
         private System.Windows.Forms.ComboBox comboBox2;
+        private System.Windows.Forms.Timer timer1;
     }
 }
