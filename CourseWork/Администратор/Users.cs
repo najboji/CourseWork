@@ -1,15 +1,9 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
 using System.Data;
-using System.Drawing;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using System.Security.Cryptography;
 
 namespace WindowsFormsApp1
 {
@@ -144,6 +138,20 @@ namespace WindowsFormsApp1
                 button1.Tag = "closed";
             }
         }
+        string GetHashPass(string password)
+        {
+            byte[] bytesPass = Encoding.UTF8.GetBytes(password);
+            SHA256Managed hashstring = new SHA256Managed();
+            byte[] hash = hashstring.ComputeHash(bytesPass);
+            string hashPasswd = string.Empty;
+            foreach (byte x in hash)
+            {
+                hashPasswd += String.Format("{0:x2}", x);
+            }
+            hashstring.Dispose();
+
+            return hashPasswd;
+        }
 
         private void button5_Click(object sender, EventArgs e)
         {
@@ -180,7 +188,7 @@ namespace WindowsFormsApp1
                         MySqlCommand cmd = new MySqlCommand(add, con);
                         cmd.Parameters.AddWithValue("@UserFIO", textBox1.Text);
                         cmd.Parameters.AddWithValue("@UserLogin", textBox2.Text);
-                        cmd.Parameters.AddWithValue("@UserPassword", textBox3.Text);
+                        cmd.Parameters.AddWithValue("@UserPassword", GetHashPass(textBox3.Text));
                         cmd.Parameters.AddWithValue("@Role", comboBox1.SelectedValue);
                         cmd.ExecuteNonQuery();
 
@@ -224,11 +232,7 @@ namespace WindowsFormsApp1
                 DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
                 textBox1.Text = row.Cells["ФИО"].Value?.ToString();
                 textBox2.Text = row.Cells["Логин"].Value?.ToString();
-                textBox3.Text = row.Cells["Пароль"].Value?.ToString();
                 comboBox1.Text = row.Cells["Роль"].Value.ToString();
-                textBox3.PasswordChar = '*';
-                button1.Image = Properties.Resources.eye;
-                button1.Tag = "closed";
             }
         }
 
